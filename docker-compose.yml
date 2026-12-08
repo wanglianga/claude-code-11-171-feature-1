@@ -1,7 +1,7 @@
 services:
   community-app:
     build: .
-    image: community-shared-source:1.0
+    image: community-shared-source:2.0
     container_name: community-shared-source
     ports:
       - "8000:8000"

@@ -9,6 +9,8 @@ def user_out(u: m.User) -> dict:
     return {
         "id": u.id, "username": u.username, "display_name": u.display_name,
         "is_platform_admin": u.is_platform_admin,
+        "real_name": getattr(u, "real_name", None),
+        "phone": getattr(u, "phone", None),
     }
 
 

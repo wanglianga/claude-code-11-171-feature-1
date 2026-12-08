@@ -12,6 +12,7 @@ export default function NotificationsPage() {
       try { await endpoints.markRead(n.id); reload() } catch (e) { toast((e as Error).message, 'err') }
     }
     if (n.ref_type === 'share' && n.ref_id) go({ name: 'share', id: n.ref_id })
+    if (n.ref_type === 'event' && n.ref_id) go({ name: 'event', id: n.ref_id })
   }
 
   if (loading) return <p className="muted">加载中…</p>
@@ -39,6 +40,9 @@ export default function NotificationsPage() {
           <p style={{ margin: '6px 0' }}>{n.text}</p>
           {n.ref_type === 'share' && n.ref_id && (
             <button className="small" onClick={() => void open(n)}>打开相关分区帖</button>
+          )}
+          {n.ref_type === 'event' && n.ref_id && (
+            <button className="small primary" onClick={() => void open(n)}>打开活动报名/签到页</button>
           )}
         </div>
       ))}

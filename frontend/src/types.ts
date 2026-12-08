@@ -4,6 +4,185 @@ export interface User {
   username: string
   display_name: string
   is_platform_admin: boolean
+  real_name?: string | null
+  phone?: string | null
+}
+
+// ---------- 线下活动报名与到场 ----------
+export interface TimePoint {
+  at_min: number | null
+  day: number | null
+  minute: number | null
+  time: string | null
+  label: string | null
+}
+
+export interface ClockState {
+  current_day: number
+  clock_minute: number
+  time: string
+  now_min: number
+  label: string
+}
+
+export interface EventInvite {
+  id: number
+  registration_id: number
+  status: 'offered' | 'accepted' | 'declined' | 'expired' | 'cancelled' | string
+  status_text: string
+  offered: TimePoint
+  expires: TimePoint
+  responded: TimePoint | null
+  remaining_minutes: number
+  is_expired_now: boolean
+  token: string
+}
+
+export interface CheckinInfo {
+  id: number
+  minute: number
+  day: number
+  at: TimePoint
+  source: 'qr' | 'manual' | 'walkin' | string
+  staff: User | null
+  actual_user: User
+}
+
+export interface EventRegistration {
+  id: number
+  event_id: number
+  user_id: number
+  user: User
+  apply_order: number
+  source: 'direct' | 'waitlist' | 'walkin' | string
+  status: string
+  status_text: string
+  queue_position: number | null
+  applied: TimePoint
+  candidate_at: TimePoint | null
+  confirmed_at: TimePoint | null
+  checked_in_at: TimePoint | null
+  lapsed_at: TimePoint | null
+  cancelled_at: TimePoint | null
+  cancel_source: 'self' | 'host' | null
+  cancel_reason: string | null
+  reconfirm_note: string | null
+  code_version: number
+  has_checkin: boolean
+  contact_name?: string | null
+  contact_phone?: string | null
+  checkin_qr_payload?: string | null
+  checkin_code?: string | null
+  invite: EventInvite | null
+  checkin: CheckinInfo | null
+}
+
+export interface EventCounts {
+  seats: number
+  held: number
+  confirmed: number
+  candidate: number
+  change_pending: number
+  waitlist: number
+  checked_in: number
+  cancelled: number
+  lapsed: number
+  passed: number
+  no_show: number
+  remaining: number
+}
+
+export type CommitMode = 'firm' | 'reconfirm'
+export type EligibilityType = 'tag' | 'community' | 'open'
+
+export interface EventItem {
+  id: number
+  title: string
+  host: User
+  approval_note: string
+  location: string
+  eligibility_type: EligibilityType
+  eligibility_tag: string | null
+  eligibility_community_id: number | null
+  eligibility_community_name: string | null
+  eligibility_text: string
+  commitment_mode: CommitMode
+  commitment_text: string
+  seats: number
+  start: TimePoint
+  checkin_open: TimePoint | null
+  checkin_deadline: TimePoint
+  walkin_deadline: TimePoint
+  reconfirm_deadline: TimePoint | null
+  signup_deadline: TimePoint | null
+  invite_ttl_minutes: number
+  rules_text: string
+  status: 'open' | 'cancelled' | string
+  schedule_version: number
+  created: TimePoint
+  cancelled: TimePoint | null
+  cancel_reason: string | null
+  counts: EventCounts
+  now: ClockState
+  my_staff_role: 'host' | 'reception' | null
+  can_manage: boolean
+  can_checkin: boolean
+  my_registration: EventRegistration | null
+  desk_qr_payload?: string
+  desk_qr_token?: string
+  staff_count?: number
+  exception_count?: number
+}
+
+export interface EventStaffRow {
+  id: number
+  user: User
+  role: string
+  status: 'active' | 'revoked' | string
+  reason: string | null
+  granted: TimePoint | null
+  revoked: TimePoint | null
+  granted_by: User | null
+  revoked_by: User | null
+}
+
+export interface EventExceptionRow {
+  id: number
+  user: User
+  reason: string
+  granted: TimePoint
+  granted_by: User
+}
+
+export interface EventRoster {
+  event: EventItem
+  registrations: EventRegistration[]
+}
+
+export interface EventCreatePayload {
+  title: string
+  approval_note: string
+  location: string
+  eligibility_type: EligibilityType
+  eligibility_tag?: string | null
+  eligibility_community_id?: number | null
+  eligibility_text: string
+  commitment_mode: CommitMode
+  seats: number
+  start_day: number
+  start_minute: number
+  checkin_deadline_day: number
+  checkin_deadline_minute: number
+  walkin_deadline_day: number
+  walkin_deadline_minute: number
+  reconfirm_deadline_day?: number | null
+  reconfirm_deadline_minute?: number | null
+  signup_deadline_day?: number | null
+  signup_deadline_minute?: number | null
+  checkin_open_day?: number | null
+  checkin_open_minute?: number | null
+  invite_ttl_minutes: number
+  rules_text: string
 }
 
 export interface MembershipInfo {

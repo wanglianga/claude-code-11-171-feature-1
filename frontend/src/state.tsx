@@ -86,11 +86,10 @@ export function useAsync<T>(fn: () => Promise<T>, deps: React.DependencyList) {
     fn().then((d) => { if (alive) { setData(d); setError(null) } })
       .catch((e) => { if (alive) setError(e?.message ?? '加载失败') })
       .finally(() => { if (alive) setLoading(false) })
-    return () => { alive = false }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [...deps, tick])
 
-  return { data, error, loading, reload, setData }
+  return { data, error, loading, reload, setData, tick }
 }
 
 // ---------- 简单视图路由（无第三方路由库） ----------
@@ -103,6 +102,9 @@ export type Route =
   | { name: 'notifications' }
   | { name: 'read-events' }
   | { name: 'audit' }
+  | { name: 'events' }
+  | { name: 'event'; id: number }
+  | { name: 'event-checkin'; id: number }
 
 const RouterCtx = createContext<{ route: Route; go: (r: Route) => void }>(null as unknown as never)
 export const useRouter = () => useContext(RouterCtx)

@@ -47,6 +47,12 @@ def advance_calendar(payload: sc.DayAdvanceIn,
                      db: Session = Depends(get_db),
                      user: m.User = Depends(get_current_user)):
     day = svc.advance_day(db, payload.days)
+    # 同步事件逻辑时钟的“日”标尺并处理活动到期（再次确认/报到/邀约）
+    from .. import events_service as evts
+    state = db.get(m.AppState, 1)
+    if state is not None and state.clock_minute is None:
+        state.clock_minute = 9 * 60
+    evts.settle_all(db)
     svc.audit(db, day, "calendar.advance", user.id,
               details={"by": user.username, "days": payload.days})
     db.commit()

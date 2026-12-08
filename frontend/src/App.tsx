@@ -9,9 +9,13 @@ import SearchPage from './pages/SearchPage'
 import NotificationsPage from './pages/NotificationsPage'
 import ReadEventsPage from './pages/ReadEventsPage'
 import AuditPage from './pages/AuditPage'
+import EventsPage from './pages/EventsPage'
+import EventDetailPage from './pages/EventDetailPage'
+import EventCheckinPage from './pages/EventCheckinPage'
 
 const NAV: { key: Route['name']; label: string }[] = [
   { key: 'communities', label: '社区' },
+  { key: 'events', label: '读书座位活动' },
   { key: 'my-posts', label: '我的共享稿' },
   { key: 'search', label: '全文搜索' },
   { key: 'notifications', label: '通知' },
@@ -32,7 +36,7 @@ export default function App() {
     try {
       const r = await endpoints.advance(days)
       cal.setData({ current_day: r.current_day })
-      toast(`逻辑日历已推进到第 ${r.current_day} 日`)
+      toast(`逻辑日历已推进到第 ${r.current_day} 日（活动到期事项同步结算）`)
     } catch (e) { toast((e as Error).message, 'err') }
   }
 
@@ -40,11 +44,11 @@ export default function App() {
     <>
       <header className="topbar">
         <div className="topbar-inner">
-          <span className="brand">邻里兴趣社区 · 共享稿</span>
+          <span className="brand">邻里兴趣社区 · 共享稿与读书活动</span>
           <nav className="nav">
             {NAV.filter((n) => n.key !== 'audit' || user.is_platform_admin).map((n) => (
               <button key={n.key}
-                className={route.name === n.key ? 'active' : ''}
+                className={route.name === n.key || (n.key === 'events' && (route.name === 'event' || route.name === 'event-checkin')) ? 'active' : ''}
                 onClick={() => go({ name: n.key } as Route)}>{n.label}</button>
             ))}
           </nav>
@@ -65,6 +69,9 @@ export default function App() {
         {route.name === 'notifications' && <NotificationsPage />}
         {route.name === 'read-events' && <ReadEventsPage />}
         {route.name === 'audit' && user.is_platform_admin && <AuditPage />}
+        {route.name === 'events' && <EventsPage />}
+        {route.name === 'event' && <EventDetailPage eventId={route.id} />}
+        {route.name === 'event-checkin' && <EventCheckinPage eventId={route.id} />}
       </main>
     </>
   )

@@ -53,10 +53,12 @@ def notify(db: Session, user_id: int, ntype: str, text: str, day: int,
 
 def audit(db: Session, day: int, action: str, actor_id: int | None = None,
           community_id: int | None = None, post_id: int | None = None,
-          share_id: int | None = None, details: dict | None = None) -> m.AuditEvent:
+          share_id: int | None = None, details: dict | None = None,
+          event_id: int | None = None) -> m.AuditEvent:
     e = m.AuditEvent(
         day=day, action=action, actor_id=actor_id, community_id=community_id,
         post_id=post_id, share_id=share_id, details=details or {},
+        event_id=event_id,
     )
     db.add(e)
     return e

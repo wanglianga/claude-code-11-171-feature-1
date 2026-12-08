@@ -6,14 +6,15 @@ from fastapi.staticfiles import StaticFiles
 from fastapi.middleware.cors import CORSMiddleware
 
 from .database import Base, engine
-from .routers import communities, posts, moderation, misc
+from .routers import communities, posts, moderation, misc, events
+from . import services as svc
 
 Base.metadata.create_all(bind=engine)
 
 app = FastAPI(
-    title="兴趣社区讨论与跨社区分享 API",
-    version="1.0.0",
-    description="共享稿成稿关系：一份作者正文、逐区审批、分区讨论与严格跨区隔离。",
+    title="兴趣社区讨论与线下读书活动 API",
+    version="2.0.0",
+    description="共享稿成稿关系 + 六席线下读书活动报名/候补/签到/主办变更，逻辑日历可推进。",
 )
 
 app.add_middleware(
@@ -27,6 +28,14 @@ app.include_router(communities.router, prefix="/api", tags=["社区与成员"])
 app.include_router(posts.router, prefix="/api", tags=["共享稿与审核"])
 app.include_router(moderation.router, prefix="/api", tags=["回复与举报"])
 app.include_router(misc.router, prefix="/api", tags=["搜索/通知/审计"])
+app.include_router(events.router, prefix="/api", tags=["线下活动报名与到场"])
+
+
+@app.exception_handler(svc.DomainError)
+async def domain_error_handler(request: Request, exc: svc.DomainError):
+    """领域规则错误统一映射为其声明的 HTTP 状态码与可读中文详情。"""
+    return JSONResponse(status_code=exc.status,
+                        content={"detail": exc.message, "code": exc.code})
 
 
 @app.exception_handler(Exception)

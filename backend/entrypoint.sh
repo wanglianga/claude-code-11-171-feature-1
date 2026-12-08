@@ -5,7 +5,7 @@ set -e
 mkdir -p "$(dirname "$APP_DB_PATH")"
 
 if [ ! -f "$APP_DB_PATH" ]; then
-  echo "[entrypoint] 未发现数据库，执行虚构种子初始化（逻辑日第 1 日）..."
+  echo "[entrypoint] 未发现数据库，执行虚构种子初始化（逻辑日第 1 日 + 活动样例）..."
   python seed_data.py
 else
   echo "[entrypoint] 沿用已有数据库：$APP_DB_PATH"

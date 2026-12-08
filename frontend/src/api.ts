@@ -2,6 +2,8 @@
 import type {
   Community, MemberRow, PostDetail, ShareView, Reply, ReviewItem, Report,
   Notification, SearchHit, AuditEvent, ReadEvent, User,
+  ClockState, EventItem, EventRoster, EventStaffRow, EventExceptionRow,
+  EventRegistration, EventCreatePayload, CheckinInfo,
 } from './types'
 
 const TOKEN_KEY = 'cs_token'
@@ -105,4 +107,48 @@ export const endpoints = {
   markAllRead: () => api.post('/api/notifications/read-all'),
   readEvents: () => api.get<ReadEvent[]>('/api/read-events'),
   globalAudit: () => api.get<AuditEvent[]>('/api/audit'),
+
+  // ---- 线下活动报名与到场 ----
+  clock: () => api.get<ClockState>('/api/clock'),
+  clockSet: (day: number, minute: number) =>
+    api.post<ClockState>('/api/clock/set', { day, minute }),
+  clockAdvanceMinutes: (minutes: number) =>
+    api.post<ClockState>('/api/clock/advance-minutes', { minutes }),
+
+  events: () => api.get<EventItem[]>('/api/events'),
+  event: (id: number) => api.get<EventItem>(`/api/events/${id}`),
+  createEvent: (payload: EventCreatePayload) => api.post<EventItem>('/api/events', payload),
+  settleEvent: (id: number) => api.post<{ ok: boolean; actions: Record<string, unknown> }>(
+    `/api/events/${id}/settle`, {}),
+  registerEvent: (id: number, contact_phone?: string) =>
+    api.post<EventRegistration>(`/api/events/${id}/register`, { contact_phone: contact_phone ?? null }),
+  cancelRegistration: (regId: number, reason?: string) =>
+    api.post<EventRegistration>(`/api/event-registrations/${regId}/cancel`, { reason: reason ?? null }),
+  reconfirmRegistration: (regId: number, note?: string) =>
+    api.post<EventRegistration>(`/api/event-registrations/${regId}/reconfirm`, { note: note ?? null }),
+  acceptInvite: (inviteId: number) =>
+    api.post<{ ok: boolean; registration: EventRegistration }>(`/api/event-invites/${inviteId}/accept`),
+  declineInvite: (inviteId: number) =>
+    api.post<{ ok: boolean }>(`/api/event-invites/${inviteId}/decline`),
+
+  roster: (id: number) => api.get<EventRoster>(`/api/events/${id}/roster`),
+  eventCheckin: (id: number, payload: { code?: string; registration_id?: number }) =>
+    api.post<{ ok: boolean; checkin: CheckinInfo; registration: EventRegistration }>(
+      `/api/events/${id}/checkin`, payload),
+  walkin: (id: number, username: string, contact_phone?: string) =>
+    api.post<{ ok: boolean }>(`/api/events/${id}/walkin`, { username, contact_phone: contact_phone ?? null }),
+
+  eventStaff: (id: number) => api.get<EventStaffRow[]>(`/api/events/${id}/staff`),
+  grantStaff: (id: number, username: string, reason?: string) =>
+    api.post<EventStaffRow[]>(`/api/events/${id}/staff`, { username, reason: reason ?? null }),
+  revokeStaff: (id: number, username: string, reason: string) =>
+    api.post<EventStaffRow[]>(`/api/events/${id}/staff/revoke`, { username, reason }),
+  eventExceptions: (id: number) => api.get<EventExceptionRow[]>(`/api/events/${id}/exceptions`),
+  addException: (id: number, username: string, reason: string) =>
+    api.post<EventExceptionRow[]>(`/api/events/${id}/exceptions`, { username, reason }),
+  changeEvent: (id: number, payload: Record<string, unknown>) =>
+    api.post<EventItem>(`/api/events/${id}/change`, payload),
+  cancelEvent: (id: number, reason: string) =>
+    api.post<EventItem>(`/api/events/${id}/cancel`, { reason }),
+  eventAudit: (id: number) => api.get<AuditEvent[]>(`/api/events/${id}/audit`),
 }
